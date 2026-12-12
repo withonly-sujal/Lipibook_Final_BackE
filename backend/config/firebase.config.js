@@ -56,19 +56,22 @@ const initializeFirebase = () => {
         'Please either:\n' +
         '1. Place serviceAccountKey.json in the backend folder, OR\n' +
         '2. Set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY in .env file\n' +
-        'See QUICK_FIX.md for instructions.'
+        'See the project README for the new laptop setup.'
       );
     }
 
     admin.initializeApp({
       credential,
-      databaseURL: process.env.FIREBASE_DATABASE_URL || `https://${process.env.FIREBASE_PROJECT_ID}.firebaseio.com`,
+      ...(process.env.FIREBASE_DATABASE_URL && { databaseURL: process.env.FIREBASE_DATABASE_URL }),
       // storageBucket: process.env.FIREBASE_STORAGE_BUCKET, // Disabled for now
     });
 
     console.log('✅ Firebase Admin initialized successfully (Auth + Firestore only)');
     return admin.app();
   } catch (error) {
+    if (/failed to parse private key/i.test(error.message)) {
+      throw new Error('Invalid Firebase Admin private key. Save the original Firebase service account JSON as backend/serviceAccountKey.json, then restart the backend.');
+    }
     console.error('❌ Firebase Admin initialization error:', error.message);
     throw error;
   }

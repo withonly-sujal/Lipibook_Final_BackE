@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# LipiBook
 
-## Getting Started
+## Run on a new laptop
 
-First, run the development server:
+Install Node.js 22 or 24 with npm. From PowerShell, clone the project and install both apps.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```powershell
+git clone https://github.com/withonly-sujal/Lipibook_Final_BackE.git
+cd Lipibook_Final_BackE
+npm ci
+npm ci --prefix backend
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**If you have the working laptop**, privately copy its root `.env.local` and `backend/.env` to the same locations on the new laptop. The working backend configuration already contains the correctly formatted private key. Copy the files as-is and skip to “Start both apps”.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+**If you are setting up credentials from scratch**, create your local files from the templates.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+Copy-Item .env.local.example .env.local
+Copy-Item backend/.env.example backend/.env
+```
 
-## Learn More
+1. In [Firebase Console](https://console.firebase.google.com/), select the project that owns the accounts you want to use (`modilipi` for the existing app). Under **Project settings → General → Your apps**, copy the web app config values into the corresponding `NEXT_PUBLIC_FIREBASE_*` fields in the root `.env.local`. For a new Firebase project, enable Email/Password under Authentication and create the default Firestore database.
+2. Under **Project settings → Service accounts**, download the service account JSON or use your existing download. Copy the entire file into the cloned project's `backend` folder and name it exactly `serviceAccountKey.json`. The backend reads this file directly, preserving the private key formatting. Leave the three Firebase credential fields in `backend/.env` empty when using the JSON file.
+3. In `backend/.env`, set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` to the matching pair from your [Razorpay Test Mode dashboard](https://dashboard.razorpay.com/).
 
-To learn more about Next.js, take a look at the following resources:
+## Start both apps
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+In one terminal at the project root, start the API.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```powershell
+cd backend
+npm run dev
+```
 
-## Deploy on Vercel
+Open [the backend health check](http://localhost:5000/health). It should return JSON with `success: true`. In a second terminal at the project root, run `npm run dev` and open [the frontend](http://localhost:3000).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+If the backend reports `EADDRINUSE` and another app occupies port 5000, set `PORT=5001` in `backend/.env` and `NEXT_PUBLIC_API_URL=http://localhost:5001/api` in the root `.env.local`. Restart both apps and use port 5001 for the health check.
